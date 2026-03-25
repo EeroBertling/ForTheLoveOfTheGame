@@ -13,3 +13,37 @@ body{
     font-size: 50px;
     color: white;
 }
+.count{
+    text-align: center;
+    font-size: 40px;
+    color: white;
+}
+#winModal {
+
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100vw;
+    height: 100vh;
+
+    background: rgba(0,0,0,0.7);
+
+
+
+}
+
+#winModal.active {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#winModal > div {
+    background: white;
+    color: black;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    min-width: 200px;
+}

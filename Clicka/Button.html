@@ -10,6 +10,9 @@
 <body>
     <header>
         <p class="Points">Score: <span id="score"></span></p>
+        <p class="count" >
+            To win: <span id="countdown"></span>
+        </p>
     </header>
 
 <button class="Main_Button" onclick="clickButton()">Click</button>
@@ -30,101 +33,130 @@
 <h3>Special Item</h3>
 <button onclick="buyUnique()">Double Both (Cost: 679) [ONE TIME]</button>
 
+<div id="winModal" hidden>
+    <div>
+        <p>YOU WIN</p>
+        <button onclick="closeWin()">Close</button>
+    </div>
+</div>
+
 <script>
-let score = 0;
-
-// multipliers
-let clickPower = 1;
-let buildingMultiplier = 1;
-
-// buildings
-let buildings = [
-    { cost: 15, base: 0.25, count: 0 },
-    { cost: 100, base: 3, count: 0 }
-];
-
-let upgrades = [false, false];
-
-let uniqueBought = false;
-
-function updateUI() {
-    document.getElementById("score").innerText = Math.floor(score);
-
-    for (let i = 0; i < buildings.length; i++) {
-        document.getElementById("b" + i + "-cost").innerText = Math.floor(buildings[i].cost);
-        document.getElementById("b" + i + "-count").innerText = buildings[i].count;
+    let score = 0;
+    let winScore = 4000000000;
+    
+    // multipliers
+    let clickPower = 1;
+    let buildingMultiplier = 1;
+    
+    // buildings
+    let buildings = [
+        { cost: 15, base: 0.25, count: 0 },
+        { cost: 100, base: 3, count: 0 }
+    ];
+    
+    let upgrades = [false, false];
+    let uniqueBought = false;
+    
+    function updateUI() {
+        document.getElementById("score").innerText = Math.floor(score);
+    
+        // countdown
+        let remaining = winScore - score;
+        document.getElementById("countdown").innerText =
+            remaining > 0 ? Math.floor(remaining) : 0;
+    
+        for (let i = 0; i < buildings.length; i++) {
+            document.getElementById("b" + i + "-cost").innerText = Math.floor(buildings[i].cost);
+            document.getElementById("b" + i + "-count").innerText = buildings[i].count;
+        }
+    
+        // check win EVERY update (fixes your bug)
+        if (score >= winScore) {
+            Win();
+        }
     }
-}
-
-function clickButton() {
-    score += clickPower;
-    updateUI();
-}
-
-function buyBuilding(i) {
-    let b = buildings[i];
-
-    if (score >= b.cost) {
-        score -= b.cost;
-        b.count++;
-
-        // scaling cost (easy to tweak)
-        b.cost = Math.floor(b.cost * 1.15);
-
+    
+    function clickButton() {
+        score += clickPower;
         updateUI();
     }
-}
-
-function buyUpgrade(i) {
-    if (upgrades[i]) return;
-
-    if (i === 0 && score >= 50) {
-        score -= 50;
-        clickPower *= 2;
-        upgrades[i] = true;
+    
+    function buyBuilding(i) {
+        let b = buildings[i];
+    
+        if (score >= b.cost) {
+            score -= b.cost;
+            b.count++;
+            b.cost = Math.floor(b.cost * 1.15);
+            updateUI();
+        }
     }
-
-    if (i === 1 && score >= 75) {
-        score -= 75;
-        buildingMultiplier *= 2;
-        upgrades[i] = true;
-    }
-
-    updateUI();
-}
-
-function buyUnique() {
-    if (uniqueBought) return;
-
-    if (score >= 679) {
-        score -= 679;
-        uniqueBought = true;
-
-        clickPower *= 2;
-        buildingMultiplier *= 2;
-        TurnButtonRed()
-
-        alert("NOW DOUBLED");
+    
+    function buyUpgrade(i) {
+        if (upgrades[i]) return;
+    
+        if (i === 0 && score >= 50) {
+            score -= 50;
+            clickPower *= 2;
+            upgrades[i] = true;
+        }
+    
+        if (i === 1 && score >= 75) {
+            score -= 75;
+            buildingMultiplier *= 2;
+            upgrades[i] = true;
+        }
+    
         updateUI();
     }
+    
+    function buyUnique() {
+        if (uniqueBought) return;
+    
+        if (score >= 679) {
+            score -= 679;
+            uniqueBought = true;
+    
+            clickPower *= 2;
+            buildingMultiplier *= 2;
+    
+            alert("NOW DOUBLED");
+            updateUI();
+        }
+    }
+    
+    // passive income
+    setInterval(function() {
+        let income = 0;
+    
+        for (let b of buildings) {
+            income += b.base * b.count;
+        }
+    
+        score += income * buildingMultiplier;
+        updateUI();
+    }, 1000);
+    
+    // WIN SYSTEM
+    let won = false;
+    
+    function Win() {
+    if (won) return;
+    won = true;
+
+    console.log("###")
+
+    document.getElementById("winModal").hidden = false;
 }
 
-// passive income loop
-setInterval(function() {
-    let income = 0;
-
-    for (let b of buildings) {
-        income += b.base * b.count;
-    }
-
-    score += income * buildingMultiplier;
-
+function closeWin() {
+    console.log("!!!")
+    document.getElementById("winModal").hidden = true;
+}
+    
+    // init
     updateUI();
-}, 1000);
-
-// init
-updateUI();
-</script>
+    </script>
 
 </body>
 </html>
