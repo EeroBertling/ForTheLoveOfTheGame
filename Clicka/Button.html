@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="main.css">
+<title>Clicka</title>
+</head>
+
+<body>
+    <header>
+        <p class="Points">Score: <span id="score"></span></p>
+    </header>
+
+<button class="Main_Button" onclick="clickButton()">Click</button>
+
+
+<h3>Buildings</h3>
+<button onclick="buyBuilding(0)">(+0.25/sec) Cost: <span id="b0-cost"></span></button>
+<span> Owned: <span id="b0-count"></span></span>
+<br><br>
+
+<button onclick="buyBuilding(1)">(+3/sec) Cost: <span id="b1-cost"></span></button>
+<span> Owned: <span id="b1-count"></span></span>
+
+<h3>Upgrades</h3>
+<button onclick="buyUpgrade(0)">Double Clicks (Cost: 50)[ONE TIME]</button><br><br>
+<button onclick="buyUpgrade(1)">Double Buildings (Cost: 75)[ONE TIME]</button>
+
+<h3>Special Item</h3>
+<button onclick="buyUnique()">Double Both (Cost: 679) [ONE TIME]</button>
+
+<script>
+let score = 0;
+
+// multipliers
+let clickPower = 1;
+let buildingMultiplier = 1;
+
+// buildings
+let buildings = [
+    { cost: 15, base: 0.25, count: 0 },
+    { cost: 100, base: 3, count: 0 }
+];
+
+let upgrades = [false, false];
+
+let uniqueBought = false;
+
+function updateUI() {
+    document.getElementById("score").innerText = Math.floor(score);
+
+    for (let i = 0; i < buildings.length; i++) {
+        document.getElementById("b" + i + "-cost").innerText = Math.floor(buildings[i].cost);
+        document.getElementById("b" + i + "-count").innerText = buildings[i].count;
+    }
+}
+
+function clickButton() {
+    score += clickPower;
+    updateUI();
+}
+
+function buyBuilding(i) {
+    let b = buildings[i];
+
+    if (score >= b.cost) {
+        score -= b.cost;
+        b.count++;
+
+        // scaling cost (easy to tweak)
+        b.cost = Math.floor(b.cost * 1.15);
+
+        updateUI();
+    }
+}
+
+function buyUpgrade(i) {
+    if (upgrades[i]) return;
+
+    if (i === 0 && score >= 50) {
+        score -= 50;
+        clickPower *= 2;
+        upgrades[i] = true;
+    }
+
+    if (i === 1 && score >= 75) {
+        score -= 75;
+        buildingMultiplier *= 2;
+        upgrades[i] = true;
+    }
+
+    updateUI();
+}
+
+function buyUnique() {
+    if (uniqueBought) return;
+
+    if (score >= 679) {
+        score -= 679;
+        uniqueBought = true;
+
+        clickPower *= 2;
+        buildingMultiplier *= 2;
+        TurnButtonRed()
+
+        alert("NOW DOUBLED");
+        updateUI();
+    }
+}
+
+// passive income loop
+setInterval(function() {
+    let income = 0;
+
+    for (let b of buildings) {
+        income += b.base * b.count;
+    }
+
+    score += income * buildingMultiplier;
+
+    updateUI();
+}, 1000);
+
+// init
+updateUI();
+</script>
+
+</body>
+</html>

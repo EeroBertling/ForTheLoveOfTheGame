@@ -1,0 +1,15 @@
+.Main_Button{
+    background-color: blue;
+    color: rgb(255, 0, 0);
+    margin-top: 10px;
+    width: 300px;
+    height: 300px;
+}
+body{
+    background-color: rgb(44, 142, 218);
+}
+.Points{
+    text-align: center;
+    font-size: 50px;
+    color: white;
+}
